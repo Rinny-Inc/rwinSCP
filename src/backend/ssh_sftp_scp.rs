@@ -247,7 +247,9 @@ fn handle(
                             name,
                             is_dir: stat.is_dir(),
                             size: stat.size.unwrap_or(0),
-                            modified: stat.mtime.map(format_unix_time),
+                            modified: stat
+                                .mtime
+                                .and_then(|secs| super::format_unix_time(secs.try_into().ok()?)),
                         });
                         if batch.len() >= LIST_CHUNK && since.elapsed() >= LIST_INTERVAL {
                             evt_tx
@@ -646,12 +648,6 @@ fn base64_no_pad(bytes: &[u8]) -> String {
 
 fn known_host_path() -> Option<std::path::PathBuf> {
     dirs::home_dir().map(|home| home.join(".ssh").join("known_hosts"))
-}
-
-fn format_unix_time(secs: u64) -> String {
-    chrono::DateTime::from_timestamp(secs as i64, 0)
-        .map(|dt| dt.format("%Y-%m-%d %H:%M").to_string())
-        .unwrap_or_default()
 }
 
 #[cfg(test)]

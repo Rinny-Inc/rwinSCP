@@ -148,7 +148,9 @@ async fn handle(
                         name: name.to_owned(),
                         is_dir: false,
                         size: object.size().unwrap_or(0).max(0) as u64,
-                        modified: object.last_modified().and_then(format_timestamp),
+                        modified: object
+                            .last_modified()
+                            .and_then(|dt| super::format_unix_time(dt.secs())),
                     });
                 }
 
@@ -475,8 +477,4 @@ async fn download_tree(
         }
     }
     Ok(())
-}
-
-fn format_timestamp(dt: &aws_sdk_s3::primitives::DateTime) -> Option<String> {
-    chrono::DateTime::from_timestamp(dt.secs(), 0).map(|dt| dt.format("%Y-%m-%d %H:%M").to_string())
 }
